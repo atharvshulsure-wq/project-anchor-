@@ -1,0 +1,42 @@
+{
+  "name": "PROJECT ANCHOR — Discipline Over Impulse",
+  "short_name": "ANCHOR",
+  "description": "Private personal discipline PWA for streak tracking, milestone locks, personal reminders, and trigger management.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0E14",
+  "theme_color": "#0B0E14",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Trigger Reminder",
+      "short_name": "Remind",
+      "description": "Open personal reminder and action checklist immediately",
+      "url": "/index.html?intercept=1",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Log Trigger",
+      "short_name": "Triggers",
+      "description": "Log boredom, stress, habit, or urge and pick an alternative",
+      "url": "/index.html?view=triggers",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

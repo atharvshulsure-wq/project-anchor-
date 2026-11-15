@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0E14">
+  <meta name="description" content="PROJECT ANCHOR 2.0 — Private personal discipline & cross-device enforcement PWA. Discipline over impulse.">
+  <title>PROJECT ANCHOR 2.0 — Discipline Over Impulse</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="3"></circle>
+            <line x1="12" y1="22" x2="12" y2="8"></line>
+            <path d="M5 12H2a10 10 0 0 0 20 0h-3"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PROJECT ANCHOR <span style="color: var(--accent); font-size: 0.8rem;">2.0</span></div>
+          <div class="brand-sub">Discipline Over Impulse</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="networkBadge" class="badge online">Online</span>
+        <span id="overallProtBadge" class="status-pill status-disabled">DISABLED</span>
+        <span id="strictBadge" class="badge">Strict Mode: OFF</span>
+        <button id="installBtn" class="btn btn-secondary btn-sm" type="button">Install App</button>
+        <button id="emergencyInterceptBtn" class="btn btn-warning btn-sm" type="button">Reminder &amp; Checklist</button>
+      </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-bar" aria-label="Primary Navigation">
+      <button class="nav-btn active" data-view="dashboard" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-view="protection" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        <span>Protection</span>
+      </button>
+      <button class="nav-btn" data-view="milestones" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+        <span>Milestones</span>
+      </button>
+      <button class="nav-btn" data-view="reminder" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>
+        <span>Reminder</span>
+      </button>
+      <button class="nav-btn" data-view="triggers" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+        <span>Triggers</span>
+      </button>
+      <button class="nav-btn" data-view="strict" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        <span>Strict &amp; Sync</span>
+      </button>
+    </nav>
+
+    <!-- VIEW 1: CENTRAL DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="card">
+        <div class="hero-streak">
+          <div>
+            <div class="stat-label">Current Streak</div>
+            <div>
+              <span id="dashStreak" class="streak-number">0</span>
+              <span class="streak-unit">days</span>
+            </div>
+            <div id="dashTodayStatus" class="stat-note">Not checked in today yet.</div>
+          </div>
+          <div class="flex-row">
+            <button id="checkInBtn" class="btn btn-success" type="button">Complete Today</button>
+            <button id="resetStreakBtn" class="btn btn-danger" type="button">Log Slip / Reset</button>
+          </div>
+        </div>
+        <div class="mt-16">
+          <div class="flex-row" style="justify-content: space-between; margin-bottom: 6px;">
+            <span id="dashProgressLabel" class="stat-note">Progress toward 14-day milestone</span>
+            <span id="dashProgressPct" class="stat-note">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="dashProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-label">Total Completed</div>
+          <div id="dashTotalDays" class="stat-value">0</div>
+          <div class="stat-note">All-time clean days</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Next Milestone</div>
+          <div id="dashNextMilestone" class="stat-value">14d</div>
+          <div id="dashDaysRemaining" class="stat-note">14 days remaining</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Overall Protection</div>
+          <div id="dashOverallStatus" class="stat-value" style="font-size: 1.15rem; margin-top: 4px;">DISABLED</div>
+          <div id="dashSyncSummary" class="stat-note">Local-only</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Checklist Today</div>
+          <div id="dashChecklistStatus" class="stat-value">0 / 3</div>
+          <div class="stat-note">Optional reset routine</div>
+        </div>
+      </div>
+
+      <!-- Unified Protection Matrix -->
+      <div class="grid-3">
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Android Protection</div>
+              <div class="card-subtitle">Private DNS &amp; Family Link</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-goto="protection" type="button">Configure</button>
+          </div>
+          <div class="prot-row">
+            <span>DNS Configuration</span>
+            <span id="protAndroidDns" class="status-pill status-disabled">DISABLED</span>
+          </div>
+          <div class="prot-row">
+            <span>Filtering Setup</span>
+            <span id="protAndroidFilter" class="status-pill status-disabled">DISABLED</span>
+          </div>
+          <div class="prot-row">
+            <span>Last Verification</span>
+            <span id="protAndroidVerified" class="stat-note" style="margin-top: 0;">Never</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Windows Protection</div>
+              <div class="card-subtitle">Family Safety &amp; Standard User</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-goto="protection" type="button">Configure</button>
+          </div>
+          <div class="prot-row">
+            <span>Family Safety &amp; Edge</span>
+            <span id="protWinFamily" class="status-pill status-disabled">DISABLED</span>
+          </div>
+          <div class="prot-row">
+            <span>Standard-User Account</span>
+            <span id="protWinStdUser" class="status-pill status-disabled">DISABLED</span>
+          </div>
+          <div class="prot-row">
+            <span>DNS Filtering</span>
+            <span id="protWinDns" class="status-pill status-disabled">DISABLED</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Shared Enforcement</div>
+              <div class="card-subtitle">Commitment &amp; Sync</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-goto="strict" type="button">Manage</button>
+          </div>
+          <div class="prot-row">
+            <span>Strict Mode</span>
+            <span id="protSharedStrict" class="status-pill status-disabled">DISABLED</span>
+          </div>
+          <div class="prot-row">
+            <span>Last Synchronisation</span>
+            <span id="protSharedSync" class="stat-note" style="margin-top: 0;">Local-only</span>
+          </div>
+          <div class="prot-row">
+            <span>Overall Status</span>
+            <span id="protSharedOverall" class="status-pill status-disabled">DISABLED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Quick Access</div>
+              <div class="card-subtitle">Immediate interruption &amp; discipline tools</div>
+            </div>
+          </div>
+          <div class="flex-row">
+            <button class="btn btn-primary btn-sm" data-goto="reminder" type="button">Action Checklist</button>
+            <button class="btn btn-secondary btn-sm" data-goto="reminder" type="button">Personal Reminder</button>
+            <button class="btn btn-secondary btn-sm" data-goto="triggers" type="button">Log Trigger</button>
+            <button class="btn btn-secondary btn-sm" data-goto="protection" type="button">Verify DNS</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Personal Anchor Message</div>
+              <div class="card-subtitle">Your private reminder</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-goto="reminder" type="button">Edit</button>
+          </div>
+          <p id="dashReminderPreview" class="stat-note" style="color: var(--text); font-size: 0.92rem;">
+            Stay grounded. Remember why you started and protect your future.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Last 14 Days</div>
+            <div class="card-subtitle">Local-first completion record</div>
+          </div>
+        </div>
+        <div id="dayStrip" class="day-strip"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DEVICE & NETWORK PROTECTION -->
+    <section id="view-protection" class="view">
+      <div class="notice notice-warning mb-12">
+        <strong>Honest System Boundary:</strong> A web-based PWA cannot read or modify Android/Windows OS settings or block native apps by itself. Device-level enforcement relies on OS features (Android Private DNS, Google Family Link, Windows Standard User + Microsoft Family Safety) and shared DNS filtering. Protection statuses below only report <strong>ACTIVE</strong> after setup is confirmed and verified within the last 7 days.
+      </div>
+
+      <!-- Network-Level Shared DNS -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">1. Shared Network-Level DNS Filtering</div>
+            <div class="card-subtitle">Free-tier adult-domain &amp; SafeSearch filtering across Home Wi-Fi, Android mobile data, and Windows.</div>
+          </div>
+          <span id="dnsProbeBadge" class="status-pill status-unverified">UNVERIFIED</span>
+        </div>
+
+        <div class="field">
+          <label for="dnsProviderSelect">Select Free DNS Filtering Provider</label>
+          <select id="dnsProviderSelect" class="select">
+            <option value="adguard_family">AdGuard Family DNS (Free — Blocks Adult Content, SafeSearch, Ads/Trackers)</option>
+            <option value="cleanbrowsing_adult">CleanBrowsing Adult Filter (Free — Blocks Adult Domains &amp; Malicious Sites)</option>
+            <option value="nextdns">NextDNS Free Tier (Customizable categories &amp; blocklists, 300k queries/mo free)</option>
+          </select>
+        </div>
+
+        <div id="dnsProviderDetails" class="notice mb-12"></div>
+
+        <div class="grid-2 mb-12">
+          <label class="checklist-item" style="margin-bottom: 0;">
+            <input id="chkWifiDns" type="checkbox" data-prot-toggle="network.homeWifiDnsConfigured">
+            <span class="checklist-text" style="font-size: 0.86rem;">Home Wi-Fi Router DNS configured</span>
+          </label>
+          <label class="checklist-item" style="margin-bottom: 0;">
+            <input id="chkMobileDns" type="checkbox" data-prot-toggle="network.mobileDataPrivateDnsConfigured">
+            <span class="checklist-text" style="font-size: 0.86rem;">Android Mobile Data Private DNS configured</span>
+          </label>
+        </div>
+
+        <div class="flex-row">
+          <button id="runDnsProbeBtn" class="btn btn-primary btn-sm" type="button">Run Live DoH Reachability Probe</button>
+          <span id="dnsProbeResultText" class="stat-note" style="margin-top: 0;">Not probed yet.</span>
+        </div>
+
+        <div class="notice mt-12">
+          <strong>DNS Limitations:</strong> DNS filtering can be bypassed by VPNs, third-party browsers with custom DNS-over-HTTPS (DoH), or direct IP connections unless restricted by Administrator/Family Link controls.
+        </div>
+      </div>
+
+      <!-- Android Enforcement -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">2. Android Enforcement (No Root Required)</div>
+            <div class="card-subtitle">Private DNS over TLS + Google Family Link supervision</div>
+          </div>
+          <span id="androidCardBadge" class="status-pill status-disabled">DISABLED</span>
+        </div>
+
+        <ol class="step-list mb-12">
+          <li><strong>Private DNS (Wi-Fi + Mobile Data):</strong> Open <em>Settings → Network &amp; internet → Private DNS → Private DNS provider hostname</em> and enter <span id="androidDnsHostname" class="mono">family.adguard-dns.com</span>.</li>
+          <li><strong>Google Family Link:</strong> Link your device under a trusted parent/adult supervisor account to lock app installations, disable unapproved browsers, and prevent Private DNS tampering.</li>
+          <li><strong>Chrome SafeSearch &amp; Redirect:</strong> Enable SafeSearch in Google account settings and optionally pair with NextDNS/router rules pointing blocked redirects to <span class="mono">/?intercept=1</span>.</li>
+        </ol>
+
+        <div class="grid-2 mb-12">
+          <label class="checklist-item" style="margin-bottom: 0;">
+            <input id="chkAndroidDns" type="checkbox" data-prot-toggle="android.privateDnsConfigured">
+            <span class="checklist-text" style="font-size: 0.86rem;">Android Private DNS active</span>
+          </label>
+          <label class="checklist-item" style="margin-bottom: 0;">
+            <input id="chkAndroidFamily" type="checkbox" data-prot-toggle="android.familyLinkConfigured">
+            <span class="checklist-text" style="font-size: 0.86rem;">Google Family Link supervision active</span>
+          </label>
+        </div>
+
+        <div class="flex-row">
+          <button id="verifyAndroidBtn" class="btn btn-success btn-sm" type="button">Confirm Android Verification</button>
+          <span id="androidVerifyNote" class="stat-note" style="margin-top: 0;">Not verified yet.</span>
+        </div>
+      </div>
+
+      <!-- Windows Enforcement -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">3. Windows Laptop Enforcement</div>
+            <div class="card-subtitle">Standard-user account + Administrator-managed Microsoft Family Safety &amp; Edge filtering</div>
+          </div>
+          <span id="windowsCardBadge" class="status-pill status-disabled">DISABLED</span>
+        </div>
+
+        <ol class="step-list mb-12">
+          <li><strong>Separate Standard User Account:</strong> Keep one Administrator account managed by a trusted adult, and use a daily <strong>Standard User</strong> account for everyday work so DNS and hosts settings cannot be altered impulsively.</li>
+          <li><strong>Microsoft Family Safety:</strong> Add your Windows account as a supervised member at <em>account.microsoft.com/family</em>. Enable <strong>Web &amp; search filtering</strong> and block unapproved third-party browsers.</li>
+          <li><strong>Windows DNS &amp; Edge Filtering:</strong> Set IPv4 DNS to <span id="winDnsIpv4" class="mono">94.140.14.15 / 94.140.15.16</span> (under Admin privileges) and enforce Microsoft Edge Strict SafeSearch + Family Safety.</li>
+          <li><strong>Verify via Terminal:</strong> Run <span class="mono">nslookup example.com</span> in Command Prompt to confirm your filtered DNS server IP responds.</li>
+        </ol>
+
+        <div class="grid-2 mb-12">
+          <label class="checklist-item" style="margin-bottom: 0;">
+            <input id="chkWinStd" type="checkbox" data-prot-toggle="windows.standardUserConfigured">
+            <span class="checklist-text" style="font-size: 0.86rem;">Everyday Standard-User account active</span>
+          </label>
+          <label class="checklist-item" style="margin-bottom: 0;">
+            <input id="chkWinFamily" type="checkbox" data-prot-toggle="windows.familySafetyConfigured">
+            <span class="checklist-text" style="font-size: 0.86rem;">Microsoft Family Safety configured</span>
+          </label>
+          <label class="checklist-item" style="margin-bottom: 0;">
+            <input id="chkWinEdge" type="checkbox" data-prot-toggle="windows.edgeFilteringConfigured">
+            <span class="checklist-text" style="font-size: 0.86rem;">Microsoft Edge filtering active</span>
+          </label>
+          <label class="checklist-item" style="margin-bottom: 0;">
+            <input id="chkWinDns" type="checkbox" data-prot-toggle="windows.dnsConfigured">
+            <span class="checklist-text" style="font-size: 0.86rem;">Windows Admin-locked DNS active</span>
+          </label>
+        </div>
+
+        <div class="flex-row">
+          <button id="verifyWindowsBtn" class="btn btn-success btn-sm" type="button">Confirm Windows Verification</button>
+          <span id="windowsVerifyNote" class="stat-note" style="margin-top: 0;">Not verified yet.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MILESTONES & REWARDS -->
+    <section id="view-milestones" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Milestones &amp; Celebratory Rewards</div>
+            <div class="card-subtitle">Future milestone rewards remain strictly locked until achieved.</div>
+          </div>
+        </div>
+        <div id="milestonesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Customize Locked Milestone Reward</div>
+            <div class="card-subtitle">Set a personal reward note for an upcoming locked milestone (cannot be previewed once saved until unlocked).</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="customMilestoneSelect">Select Locked Milestone</label>
+          <select id="customMilestoneSelect" class="select"></select>
+        </div>
+        <div class="field">
+          <label for="customMilestoneReward">Personal Reward Note</label>
+          <input id="customMilestoneReward" class="input" type="text" placeholder="e.g., Buy a new book or take a guilt-free evening off">
+        </div>
+        <button id="saveMilestoneRewardBtn" class="btn btn-primary" type="button">Save Reward Note</button>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PERSONAL REMINDER & ACTION CHECKLIST -->
+    <section id="view-reminder" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Personal Photograph Reminder</div>
+            <div class="card-subtitle">Stored strictly on this device in IndexedDB. Never uploaded or exposed publicly.</div>
+          </div>
+        </div>
+
+        <div class="photo-frame" id="reminderPhotoFrame">
+          <div class="photo-placeholder">No personal photograph selected yet. Choose one below.</div>
+        </div>
+
+        <div id="reminderMessageDisplay" class="notice mb-12" style="color: var(--text); font-size: 0.95rem;">
+          Stay grounded. Remember why you started.
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="photoInput">Select Personal Photograph (Local Only)</label>
+            <input id="photoInput" class="input" type="file" accept="image/*">
+          </div>
+          <div class="field">
+            <label for="reminderMessageInput">Short Personal Message</label>
+            <input id="reminderMessageInput" class="input" type="text" maxlength="180" placeholder="Enter your personal reminder message">
+          </div>
+        </div>
+        <div class="flex-row">
+          <button id="saveReminderBtn" class="btn btn-primary" type="button">Save Message</button>
+          <button id="clearPhotoBtn" class="btn btn-secondary" type="button">Remove Photo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Action Checklist</div>
+            <div class="card-subtitle">Optional interruption activities — not punishment or a condition for basic device access.</div>
+          </div>
+          <button id="resetChecklistBtn" class="btn btn-secondary btn-sm" type="button">Reset</button>
+        </div>
+
+        <div id="checklistContainer"></div>
+        <div id="checklistCompleteBanner" class="notice notice-success mt-12" style="display: none;">
+          Routine complete. You interrupted the impulse and chose discipline.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Compatible Interception Integration</div>
+            <div class="card-subtitle">Trigger this reminder automatically from DNS or browser redirect rules</div>
+          </div>
+        </div>
+        <div class="notice mb-12">
+          Any supported redirect rule, browser extension, or bookmarklet pointing to <span class="mono">/?intercept=1</span> will immediately open your personal photograph reminder and action checklist.
+        </div>
+        <div class="flex-row">
+          <button id="testInterceptBtn" class="btn btn-warning btn-sm" type="button">Test Interception View</button>
+          <button id="copyBookmarkletBtn" class="btn btn-secondary btn-sm" type="button">Copy Interception URL</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: TRIGGER MANAGEMENT -->
+    <section id="view-triggers" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Trigger Management</div>
+            <div class="card-subtitle">Identify the situation and commit to an immediate alternative activity.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>1. What triggered this moment?</label>
+          <div class="chip-group" id="triggerCategoryGroup">
+            <button class="chip selected" data-cat="Boredom" type="button">Boredom</button>
+            <button class="chip" data-cat="Stress" type="button">Stress</button>
+            <button class="chip" data-cat="Habit" type="button">Habit</button>
+            <button class="chip" data-cat="Urge" type="button">Urge</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="triggerAlternative">2. Choose an alternative activity</label>
+          <select id="triggerAlternative" class="select">
+            <option value="Complete Action Checklist (15 push-ups, 15 squats, 15 push-ups)">Complete Action Checklist (15 push-ups, 15 squats, 15 push-ups)</option>
+            <option value="Drink a full glass of cold water &amp; step away from screen">Drink a full glass of cold water &amp; step away from screen</option>
+            <option value="5-minute walk outside without phone">5-minute walk outside without phone</option>
+            <option value="2-minute box breathing (4-4-4-4)">2-minute box breathing (4-4-4-4)</option>
+            <option value="25-minute focused study / work sprint">25-minute focused study / work sprint</option>
+            <option value="Custom">Custom activity...</option>
+          </select>
+        </div>
+
+        <div class="field" id="customAltField" style="display: none;">
+          <label for="customAlternativeInput">Custom Alternative Activity</label>
+          <input id="customAlternativeInput" class="input" type="text" placeholder="Describe your alternative activity">
+        </div>
+
+        <div class="field">
+          <label for="triggerNote">3. Situation note (optional)</label>
+          <input id="triggerNote" class="input" type="text" maxlength="160" placeholder="e.g., Late night scrolling, tired after classes">
+        </div>
+
+        <button id="logTriggerBtn" class="btn btn-primary" type="button">Log Trigger &amp; Commit</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Trigger History</div>
+            <div id="triggerSummary" class="card-subtitle">No triggers logged yet.</div>
+          </div>
+        </div>
+        <div id="triggerLogList" class="log-list"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: STRICT MODE, RECOVERY & CROSS-DEVICE SYNC -->
+    <section id="view-strict" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Strict Mode — No Backstep</div>
+            <div class="card-subtitle">Prevents casual streak resets, shortening commitments, early unlocks, and unapproved protection downgrades.</div>
+          </div>
+          <span id="strictPanelBadge" class="badge">OFF</span>
+        </div>
+
+        <div id="strictEnablePanel">
+          <div class="field">
+            <label for="strictTargetDays">Commitment Target (days — cannot be shortened once locked)</label>
+            <input id="strictTargetDays" class="input" type="number" min="14" max="3650" value="30">
+          </div>
+          <div class="field">
+            <label for="strictPassphraseInput">Create Commitment / Admin Passphrase (min 8 characters)</label>
+            <input id="strictPassphraseInput" class="input" type="password" placeholder="Store safely — required for protection downgrades or deactivation">
+          </div>
+          <button id="enableStrictBtn" class="btn btn-warning" type="button">Activate Strict Mode</button>
+        </div>
+
+        <div id="strictDisablePanel" style="display: none;">
+          <div class="notice mb-12">
+            <strong>Active Commitment:</strong> Target <span id="strictActiveTarget">30</span> days. Disabling protection toggles or changing DNS provider requires your Commitment / Admin Passphrase.
+          </div>
+          <div class="notice mb-12">
+            <strong>Ultimate Commitment Condition:</strong> Full deactivation is intended only after purchasing a new device using your own earned money.
+          </div>
+
+          <div class="field">
+            <label for="unlockPassphraseInput">1. Enter Commitment / Admin Passphrase</label>
+            <input id="unlockPassphraseInput" class="input" type="password" placeholder="Enter your commitment passphrase">
+          </div>
+          <div class="field">
+            <label for="unlockPledgeInput">2. Type exact pledge: <span class="mono">I HAVE PURCHASED A NEW DEVICE WITH MY OWN EARNED MONEY</span></label>
+            <input id="unlockPledgeInput" class="input" type="text" placeholder="Type the exact uppercase pledge">
+          </div>
+          <label class="checklist-item" style="margin-bottom: 12px;">
+            <input id="unlockDeviceCheckbox" type="checkbox">
+            <span class="checklist-text" style="font-size: 0.86rem;">3. I confirm I have purchased a new device using my own earned money.</span>
+          </label>
+          <div class="flex-row">
+            <button id="startCooldownBtn" class="btn btn-secondary" type="button">4. Start 60s Cooling-Off Timer</button>
+            <button id="confirmDisableStrictBtn" class="btn btn-danger" type="button" disabled>Deactivate Strict Mode</button>
+          </div>
+          <div id="cooldownStatus" class="stat-note mt-12"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Safe Technical Recovery &amp; Non-Destructive Backups</div>
+            <div class="card-subtitle">Recover from sync/probe glitches without ever deleting streak or milestone progress.</div>
+          </div>
+        </div>
+        <div class="flex-row">
+          <button id="exportBackupBtn" class="btn btn-primary" type="button">Export JSON Backup</button>
+          <label class="btn btn-secondary" for="importBackupInput" style="cursor: pointer;">
+            Import &amp; Merge Backup
+            <input id="importBackupInput" type="file" accept="application/json" style="display: none;">
+          </label>
+          <button id="techRecoveryBtn" class="btn btn-secondary" type="button">Reset Probe / Sync Cache</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Optional Free Cloud Sync (BYO Free Supabase)</div>
+            <div class="card-subtitle">Leave blank for 100% offline local-first operation. Private photos are never uploaded.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="syncUrlInput">Supabase Project URL (Optional)</label>
+          <input id="syncUrlInput" class="input" type="url" placeholder="https://your-project.supabase.co">
+        </div>
+        <div class="field">
+          <label for="syncKeyInput">Supabase Anon Key (Optional)</label>
+          <input id="syncKeyInput" class="input" type="password" placeholder="eyJ...">
+        </div>
+        <div class="field">
+          <label for="syncProfileIdInput">Personal Sync Key / Profile ID</label>
+          <input id="syncProfileIdInput" class="input" type="text" placeholder="e.g., anchor-owner-01">
+        </div>
+        <div class="flex-row">
+          <button id="saveSyncConfigBtn" class="btn btn-secondary" type="button">Save Sync Settings</button>
+          <button id="syncNowBtn" class="btn btn-primary" type="button">Sync &amp; Merge Now</button>
+        </div>
+        <div id="syncStatusText" class="stat-note mt-12">Local-only mode active.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="card-header">
+        <div id="modalTitle" class="card-title">Notice</div>
+        <button id="modalCloseBtn" class="btn btn-secondary btn-sm" type="button">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
